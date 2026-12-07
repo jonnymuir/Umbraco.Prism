@@ -16,15 +16,16 @@
 
   <ItemGroup>
     <!-- Opt-in to app-local ICU to ensure consistent globalization APIs across different platforms -->
+    <PackageReference Include="CsvHelper" Version="34.1.0" />
     <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
     <!-- Only place in this repo that references Wayfinder — Prism.Core carries no service-design
          dependency at all (see docs/guides/support-systems.md in the core Wayfinder repo).
          TestSite installs Wayfinder.Umbraco directly to demonstrate Prism + Wayfinder.Umbraco
          composed together. -->
-    <PackageReference Include="Wayfinder" Version="0.27.1" />
-    <PackageReference Include="Wayfinder.Engine" Version="0.27.1" />
+    <PackageReference Include="Wayfinder" Version="0.28.0" />
+    <PackageReference Include="Wayfinder.Engine" Version="0.28.0" />
     <PackageReference Include="Wayfinder.Engine.Http" Version="0.6.0" />
-    <PackageReference Include="Wayfinder.Engine.Mcp" Version="0.27.1" />
+    <PackageReference Include="Wayfinder.Engine.Mcp" Version="0.28.0" />
     <PackageReference Include="Wayfinder.Umbraco" Version="6.4.1" />
     <!-- Umbraco Automate (MIT) — the juggling-licence demo's "processing-application" stage
          calls out to a real Automate automation via Wayfinder's config-only webhook support
@@ -32,15 +33,15 @@
          JugglingLicenceDecisionAutomationSeeder). Registers itself through its own
          UmbracoAutomateComposer, picked up automatically by Umbraco's own composer discovery —
          a bare package reference is enough, no explicit AddUmbracoAutomate() call. -->
-    <PackageReference Include="Umbraco.Automate" Version="17.5.1" />
-    <PackageReference Include="Umbraco.Automate.Persistence.Sqlite" Version="17.5.1" />
+    <PackageReference Include="Umbraco.Automate" Version="17.6.0" />
+    <PackageReference Include="Umbraco.Automate.Persistence.Sqlite" Version="17.6.0" />
     <!-- Umbraco.AI and its Automate add-on (the Run AI Agent action), on the Umbraco 17 line, with the
          Google provider for the field-recording demo's free Gemini profile. Each registers itself
          through its own composer, so bare package references are enough. -->
-    <PackageReference Include="Umbraco.AI" Version="17.6.1" />
-    <PackageReference Include="Umbraco.AI.Agent" Version="17.4.1" />
-    <PackageReference Include="Umbraco.AI.Automate" Version="17.1.0" />
-    <PackageReference Include="Umbraco.AI.Google" Version="17.0.4" />
+    <PackageReference Include="Umbraco.AI" Version="17.8.2" />
+    <PackageReference Include="Umbraco.AI.Agent" Version="17.4.4" />
+    <PackageReference Include="Umbraco.AI.Automate" Version="17.2.1" />
+    <PackageReference Include="Umbraco.AI.Google" Version="17.0.5" />
     <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" Condition="$(RuntimeIdentifier.StartsWith('linux')) or $(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and !$([MSBuild]::IsOSPlatform('osx')))" />
   </ItemGroup>
 
