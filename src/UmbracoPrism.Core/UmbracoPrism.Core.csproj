@@ -39,7 +39,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
     <PackageReference Include="Microsoft.Identity.Web" Version="4.16.1" />
-    <PackageReference Include="MimeKit" Version="4.18.2" />
+    <PackageReference Include="MimeKit" Version="5.0.0" />
     <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="Polly" Version="8.9.0" />
     <!-- Floor for a transitive dependency (via MimeKit/Umbraco): 10.0.12 and below carry GHSA-846f-f764-76mx
