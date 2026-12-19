@@ -21,6 +21,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Floor for a transitive dependency of Umbraco: 10.0.15 and below carry GHSA-fq9x-gv3c-8fxr and GHSA-47j5-f64q-w7xc
+         (published 2026-12-10). Web projects prune it in favour of the patched shared framework; this project does not. -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
     <PackageReference Include="coverlet.collector" Version="10.1.0" />
     <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.14" />
