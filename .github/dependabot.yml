@@ -20,6 +20,10 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
+      # MessagePack is a floor here. Umbraco itself (HybridCache, Api.Common) is built against MessagePack 3,
+      # and v4 cannot run code compiled against v3, so v4 would break the host. It moves when Umbraco moves.
+      - dependency-name: "MessagePack*"
+        update-types: ["version-update:semver-major"]
       # This estate targets one Umbraco major at a time (see CLAUDE.md § Umbraco version
       # support). A new Umbraco major is a deliberate, matrix-tested migration, not an
       # auto-PR; minor/patch within the supported major still flow. uSync's major tracks
