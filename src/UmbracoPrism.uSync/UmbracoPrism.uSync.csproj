@@ -17,6 +17,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Floor for a transitive dependency of Umbraco: 10.0.15 and below carry GHSA-fq9x-gv3c-8fxr and GHSA-47j5-f64q-w7xc
+         (published 2026-12-10). Web projects prune it in favour of the patched shared framework; this project does not. -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
     <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
     <PackageReference Include="uSync.BackOffice" Version="$(USyncPackageRange)" />
