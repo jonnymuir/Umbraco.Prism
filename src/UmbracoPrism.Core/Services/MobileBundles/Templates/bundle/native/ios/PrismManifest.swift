@@ -54,7 +54,9 @@ enum PrismManifestStore {
             PrismShell.log.warning("Manifest not refreshed (status \(status.map(String.init) ?? "none", privacy: .public), error \(error?.localizedDescription ?? "none", privacy: .public)); keeping the cached tabs")
             return nil
         }
-        PrismShell.log.info("Manifest refreshed: \(manifest.tabs.count) tabs")
+        // Notice, not info: iOS keeps info lines in memory only, and the TestFlight smoke test
+        // reads this line back from the stored log to prove the tab shell started.
+        PrismShell.log.notice("Manifest refreshed: \(manifest.tabs.count) tabs")
         return manifest
     }
 }
