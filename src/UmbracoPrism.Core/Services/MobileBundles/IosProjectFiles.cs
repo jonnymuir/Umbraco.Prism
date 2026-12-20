@@ -9,6 +9,10 @@ namespace UmbracoPrism.Core.Services.MobileBundles;
 /// </summary>
 internal static class IosProjectFiles
 {
+    /// <remarks>
+    /// Adds the platform with CocoaPods, where Capacitor 8 defaults to Swift Package Manager: the
+    /// native shell, push and journey-status steps, and CI's <c>-workspace</c> builds, expect it.
+    /// </remarks>
     internal static string BuildBootstrapIosScript(MobileBundleSettings settings)
     {
         var startUrl = settings.StartUrl;
@@ -53,7 +57,7 @@ bash scripts/doctor-mobile.sh ios
 
 if [ ! -d ios ]; then
   echo "Adding iOS platform..."
-  npx cap add ios
+  npx cap add ios --packagemanager CocoaPods
 fi
 
 npx cap sync ios

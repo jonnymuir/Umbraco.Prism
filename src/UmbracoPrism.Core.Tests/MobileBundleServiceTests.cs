@@ -220,8 +220,8 @@ public class MobileBundleServiceTests
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
 
         var packageJson = ReadEntry(archive, "package.json");
-        packageJson.Should().Contain("\"@aparajita/capacitor-biometric-auth\": \"^7.0.0\"");
-        packageJson.Should().Contain("\"@aparajita/capacitor-secure-storage\": \"^7.0.0\"");
+        packageJson.Should().Contain("\"@aparajita/capacitor-biometric-auth\": \"^10.0.0\"");
+        packageJson.Should().Contain("\"@aparajita/capacitor-secure-storage\": \"^8.0.1\"");
     }
 
     [Fact]
@@ -381,7 +381,12 @@ public class MobileBundleServiceTests
         var iosBootstrap = ReadPlatform(archive, "ios");
         iosBootstrap.Should().Contain("static let startURL = URL(string: \"https://test.example/?prismMobile=1\")!");
         iosBootstrap.Should().Contain("final class PrismTabBarController: UITabBarController");
-        iosBootstrap.Should().Contain("window?.rootViewController = PrismTabBarController()");
+        // Capacitor's iOS template is scene-based: its window comes from SceneDelegate, so that is
+        // where the tab shell must be rooted, and the scene must not also load Main.storyboard's bridge.
+        iosBootstrap.Should().Contain("class SceneDelegate: UIResponder, UIWindowSceneDelegate");
+        iosBootstrap.Should().Contain("window.rootViewController = tabs");
+        iosBootstrap.Should().Contain("UIWindowSceneSessionRoleApplication.0.UISceneStoryboardFile");
+        iosBootstrap.Should().Contain("npx cap add ios --packagemanager CocoaPods");
         iosBootstrap.Should().Contain("static let manifestPath = \"/umbraco/prism/mobile/manifest\"");
 
         // Xcode builds cleanly without a file that is not in the project, then the app launches blank.
@@ -421,7 +426,7 @@ public class MobileBundleServiceTests
             """);
         config.Should().Contain("""
               android: {
-                appendUserAgent: 'PrismMobile PrismNativeTabs PrismSystemSignIn',
+                appendUserAgent: 'PrismMobile PrismNativeTabs PrismSystemSignIn'
             """);
     }
 
@@ -503,8 +508,8 @@ public class MobileBundleServiceTests
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
 
         var packageJson = ReadEntry(archive, "package.json");
-        packageJson.Should().Contain("\"@capacitor-firebase/messaging\": \"^7.3.0\"");
-        packageJson.Should().Contain("\"firebase\": \"^11.0.0\"");
+        packageJson.Should().Contain("\"@capacitor-firebase/messaging\": \"^8.7.0\"");
+        packageJson.Should().Contain("\"firebase\": \"^12.6.0\"");
     }
 
     [Fact]
@@ -636,8 +641,7 @@ public class MobileBundleServiceTests
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
 
         // Play rejects an upload targeting below API 36, and its automatic protection one with a
-        // minimum below API 24.
-        ReadEntry(archive, "scripts/bootstrap-android.sh").Should().Contain(
-            "s/(minSdkVersion = )[0-9]+/\\124/; s/(compileSdkVersion = )[0-9]+/\\136/; s/(targetSdkVersion = )[0-9]+/\\136/");
+        // minimum below API 24. Capacitor 8's Android template is the first to set both.
+        ReadEntry(archive, "package.json").Should().Contain("\"@capacitor/android\": \"^8.");
     }
 }

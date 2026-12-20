@@ -9,7 +9,7 @@ if [ -d ios/App/App ]; then
   node scripts/ios-add-journey-status.mjs
   plutil -replace NSSupportsLiveActivities -bool YES ios/App/App/Info.plist
   if ! grep -q "PrismJourneyStatusDevice" ios/App/App/AppDelegate.swift; then
-    perl -0pi -e 's/(window\?\.rootViewController = PrismTabBarController\(\)\n)/$1        PrismJourneyStatusDevice.shared.start()\n/' ios/App/App/AppDelegate.swift
+    perl -0pi -e 's/(didFinishLaunchingWithOptions[^\n]*\{\n)/$1        PrismJourneyStatusDevice.shared.start()\n/' ios/App/App/AppDelegate.swift
   fi
   echo "✓ Journey statuses added"
 else

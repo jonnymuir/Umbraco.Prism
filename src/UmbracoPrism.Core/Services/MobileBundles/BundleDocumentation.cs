@@ -60,7 +60,7 @@ npm run bootstrap:android
 
 ## Environment prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - Xcode (for iOS)
 - CocoaPods (for iOS)
 - Android Studio + Android SDK (for Android)

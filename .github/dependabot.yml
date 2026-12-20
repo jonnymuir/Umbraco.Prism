@@ -143,6 +143,11 @@ updates:
       # bumped deliberately alongside the server side, not by auto-PR.
       - dependency-name: "@umbraco-cms/backoffice"
         update-types: ["version-update:semver-major"]
+      # The backoffice's Capacitor packages run inside the generated mobile app, so their major
+      # matches the one MobileBundles/CapacitorProjectFiles.cs generates. A Capacitor major is a
+      # native-app migration, proven on a simulator and an emulator first, not an auto-PR.
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: "/src/UmbracoPrism.TestSite"

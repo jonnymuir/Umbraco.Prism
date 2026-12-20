@@ -17,7 +17,7 @@ running a script by hand.
 `.github/workflows/deploy-testflight.yml`, triggered manually (`workflow_dispatch`) on
 `macos-latest`:
 
-1. Checks out the repo, sets up .NET 10 and Node 20+.
+1. Checks out the repo, sets up .NET 10 and Node 22.
 2. Runs `src/UmbracoPrism.MobileBundleCli`, the headless equivalent of "Produce Mobile", to
    generate the bundle `.zip` for the configured tenant hostname. In another repo, install it as
    the [`UmbracoPrism.MobileBundle`](../../src/UmbracoPrism.MobileBundleCli/README.md) dotnet tool
@@ -27,7 +27,8 @@ running a script by hand.
    `npm run bootstrap:ios` script, the same script a developer would run by hand. It adds the
    native tab shell and the native setup for each feature the bundle includes.
 4. Builds the app for the iOS Simulator, launches it, and checks that the site's content renders
-   rather than a blank or error screen, keeping the screenshot as an artifact.
+   rather than a blank or error screen, and that the native tab shell started (its manifest log
+   line) rather than Capacitor's plain single webview. It keeps the screenshot as an artifact.
 5. Signs and archives the app via `xcodebuild -allowProvisioningUpdates`, using an App Store
    Connect API key rather than a manually-exported `.p12` certificate or provisioning profile —
    Xcode resolves/creates what it needs itself, scoped to the bundle ID.

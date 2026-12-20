@@ -28,8 +28,8 @@ internal static class CapacitorProjectFiles
         var biometricDeps = biometricAuthEnabled
             ? """
 ,
-    "@aparajita/capacitor-biometric-auth": "^7.0.0",
-    "@aparajita/capacitor-secure-storage": "^7.0.0"
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.1"
 """
             : string.Empty;
 
@@ -41,8 +41,8 @@ internal static class CapacitorProjectFiles
         var pushDeps = pushNotificationsEnabled
             ? """
 ,
-    "@capacitor-firebase/messaging": "^7.3.0",
-    "firebase": "^11.0.0"
+    "@capacitor-firebase/messaging": "^8.7.0",
+    "firebase": "^12.6.0"
 """
             : string.Empty;
 
@@ -63,13 +63,13 @@ internal static class CapacitorProjectFiles
     "open:android": "npx cap open android"
   },
   "dependencies": {
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/app": "^7.0.0"{{biometricDeps}}{{pushDeps}}
+    "@capacitor/core": "^8.7.0",
+    "@capacitor/app": "^8.1.0"{{biometricDeps}}{{pushDeps}}
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0",
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/ios": "^7.0.0",
+    "@capacitor/cli": "^8.7.0",
+    "@capacitor/android": "^8.7.0",
+    "@capacitor/ios": "^8.7.0",
     "@capacitor/assets": "^3.0.0",
     "typescript": "^5.7.0",
     "xcode": "^3.0.1"
@@ -116,9 +116,7 @@ const config: CapacitorConfig = {
     contentInset: 'never'{{appBoundDomains}}
   },
   android: {
-    appendUserAgent: '{{appUserAgent}}',
-    // The native shell keeps each tab's webview clear of the system bars itself (see MainActivity.java).
-    adjustMarginsForEdgeToEdge: 'disable'
+    appendUserAgent: '{{appUserAgent}}'
   },
   appendUserAgent: '{{EscapeSingleQuotes(marker)}}',
   server: {
@@ -275,16 +273,11 @@ PORT="{{port}}"
 
 echo "Running Prism mobile doctor..."
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "❌ Node.js not found"; exit 1
-fi
-
-if ! command -v npm >/dev/null 2>&1; then
-  echo "❌ npm not found"; exit 1
-fi
-
-if ! command -v npx >/dev/null 2>&1; then
-  echo "❌ npx not found"; exit 1
+for TOOL in node npm npx; do
+  command -v "$TOOL" >/dev/null 2>&1 || { echo "❌ $TOOL not found"; exit 1; }
+done
+if (( $(node -p 'process.versions.node.split(".")[0]') < 22 )); then
+  echo "❌ Node $(node --version) is too old: Capacitor 8 needs Node 22 or later"; exit 1
 fi
 
 echo "✅ Node: $(node --version)"
