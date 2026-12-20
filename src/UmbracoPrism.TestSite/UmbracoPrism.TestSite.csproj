@@ -39,8 +39,8 @@
          Google provider for the field-recording demo's free Gemini profile. Each registers itself
          through its own composer, so bare package references are enough. -->
     <PackageReference Include="Umbraco.AI" Version="17.9.0" />
-    <PackageReference Include="Umbraco.AI.Agent" Version="17.5.0" />
-    <PackageReference Include="Umbraco.AI.Automate" Version="17.3.0" />
+    <PackageReference Include="Umbraco.AI.Agent" Version="18.5.0" />
+    <PackageReference Include="Umbraco.AI.Automate" Version="18.3.0" />
     <PackageReference Include="Umbraco.AI.Google" Version="17.0.6" />
     <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" Condition="$(RuntimeIdentifier.StartsWith('linux')) or $(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and !$([MSBuild]::IsOSPlatform('osx')))" />
   </ItemGroup>
