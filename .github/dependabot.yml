@@ -20,6 +20,17 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
+      # MessagePack is a floor here. Umbraco itself (HybridCache, Api.Common) is built against MessagePack 3,
+      # and v4 cannot run code compiled against v3, so v4 would break the host. It moves when Umbraco moves.
+      - dependency-name: "MessagePack*"
+        update-types: ["version-update:semver-major"]
+      # TestSite's direct Wayfinder references must equal what its Wayfinder.Umbraco was built against:
+      # Wayfinder is 0.x, so a newer minor breaks Wayfinder.Umbraco at runtime (content never publishes).
+      # They move by hand, together with a Wayfinder.Umbraco release built on them.
+      - dependency-name: "Wayfinder"
+      - dependency-name: "Wayfinder.Engine*"
+      - dependency-name: "Wayfinder.Editor"
+      - dependency-name: "Wayfinder.Rendering*"
       # This estate targets one Umbraco major at a time (see CLAUDE.md § Umbraco version
       # support). A new Umbraco major is a deliberate, matrix-tested migration, not an
       # auto-PR; minor/patch within the supported major still flow. uSync's major tracks
