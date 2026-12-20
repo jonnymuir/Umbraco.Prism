@@ -148,15 +148,3 @@ updates:
       # native-app migration, proven on a simulator and an emulator first, not an auto-PR.
       - dependency-name: "@capacitor/*"
         update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: npm
-    directory: "/src/UmbracoPrism.TestSite"
-    schedule:
-      interval: weekly
-      day: monday
-    cooldown:
-      default-days: 7
-    groups:
-      testsite:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
