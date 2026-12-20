@@ -22,7 +22,8 @@ public class PrismSystemSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenti
         }
 
         PrismShell.log.info("Sign-in sheet opening")
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return call.reject("Sign-in could not start.", "FAILED") }
             let session = ASWebAuthenticationSession(url: url, callback: .https(host: PrismShell.ownHost, path: path)) { [weak self] callbackURL, error in
                 self?.session = nil
                 if let callbackURL {
