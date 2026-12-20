@@ -52,27 +52,6 @@ if [ ! -d android ]; then
   npx cap add android
 fi
 
-# Upgrade Gradle wrapper to 8.14 for Java 25+ compatibility
-GRADLE_WRAPPER="android/gradle/wrapper/gradle-wrapper.properties"
-if [ -f "$GRADLE_WRAPPER" ]; then
-  echo "Upgrading Gradle wrapper to 8.14 (Java 25 compatible)..."
-  sed -i.bak 's|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-8.14-all.zip|' "$GRADLE_WRAPPER"
-  rm -f "$GRADLE_WRAPPER.bak"
-  echo "✓ Gradle wrapper upgraded to 8.14"
-fi
-
-# Google Play's requirements, which Capacitor 7's `cap add android` template predates:
-# - every upload must target Android 16 (API 36) since 31 Aug 2026, or edits.commit fails with a
-#   400 worded "Target SDK of artifact is too low: <versionCode>" (that number is the versionCode);
-# - Play's automatic protection needs a minimum of Android 7.0 (API 24), or the upload is refused.
-VARIABLES_GRADLE="android/variables.gradle"
-if [ -f "$VARIABLES_GRADLE" ]; then
-  echo "Setting minSdkVersion 24 and compileSdkVersion/targetSdkVersion 36 for Google Play..."
-  sed -i.bak -E 's/(minSdkVersion = )[0-9]+/\124/; s/(compileSdkVersion = )[0-9]+/\136/; s/(targetSdkVersion = )[0-9]+/\136/' "$VARIABLES_GRADLE"
-  rm -f "$VARIABLES_GRADLE.bak"
-  echo "✓ minSdkVersion 24, compileSdkVersion and targetSdkVersion 36"
-fi
-
 npx cap sync android
 
 echo "Generating app icon and splash screen from resources/icon.svg..."

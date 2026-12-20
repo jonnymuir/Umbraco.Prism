@@ -228,7 +228,18 @@ jobs:
             sleep 4
           done
 
+          # A page can render with no native shell at all (Capacitor's own single bridge), which
+          # the content check above cannot tell apart. The shell logs its manifest fetch, whether
+          # or not it succeeds, so a launch without that line ran without the tab bar.
+          SHELL_LOG=$(xcrun simctl spawn "$SIM_UDID" log show --last 5m --info --style compact \
+            --predicate "subsystem == \"$BUNDLE_ID\" AND category == \"PrismShell\" AND composedMessage CONTAINS \"Manifest\"" || true)
           xcrun simctl shutdown "$SIM_UDID" || true
+
+          if ! grep -q "Manifest" <<<"$SHELL_LOG"; then
+            echo "::error::The native tab shell never started (no PrismShell manifest log line). The app is running Capacitor's plain bridge instead of PrismTabBarController."
+            exit 1
+          fi
+          echo "✓ Native tab shell started: $(grep -m1 Manifest <<<"$SHELL_LOG" | sed 's/.*PrismShell\] //')"
 
           if [ "$PASSED" != "true" ]; then
             echo "::error::The app's content area still looks near-solid-colour (stddev=$SPREAD) after $((15 * 4))s, or never passed twice in a row — it likely rendered a blank/broken screen instead of real content. See the uploaded screenshot artifact."

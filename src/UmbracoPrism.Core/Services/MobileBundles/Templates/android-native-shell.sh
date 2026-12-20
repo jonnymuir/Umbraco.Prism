@@ -22,10 +22,6 @@ if [ -d "$JAVA_DIR" ]; then
     echo "✓ Sign-in callback App Link added"
   fi
 
-  # androidx.browser 1.9, the first with Auth Tab, needs Android Gradle plugin 8.9.1 or later.
-  sed -i.bak -E 's/(com\.android\.tools\.build:gradle:)8\.[0-8]\.[0-9]+/\18.9.1/' android/build.gradle
-  rm -f android/build.gradle.bak
-
   APP_GRADLE="android/app/build.gradle"
   for DEPENDENCY in "com.google.android.material:material:1.12.0" "androidx.browser:browser:1.9.0"; do
     if ! grep -q "${DEPENDENCY%:*}" "$APP_GRADLE"; then
