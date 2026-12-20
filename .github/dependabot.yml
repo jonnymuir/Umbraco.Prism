@@ -90,6 +90,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "uSync*"
         update-types: ["version-update:semver-major"]
+      # Umbraco.AI and Umbraco.Automate majors track Umbraco's (17.x needs Umbraco 17; Umbraco.AI 19
+      # targets net11.0), so they move with a deliberate Umbraco upgrade too.
+      - dependency-name: "Umbraco.AI*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Umbraco.Automate*"
+        update-types: ["version-update:semver-major"]
       # AwesomeAssertions is intentionally held at 7.x — the community fork of FluentAssertions
       # 7.2.0 that keeps the FluentAssertions namespace/assembly name, so it is a drop-in with
       # zero test edits. 8.x / 9.x rename to the AwesomeAssertions namespace (touching every test
