@@ -307,9 +307,9 @@ public class DashboardLocalEndpointsValidationTests : IDisposable
             "UmbracoPrism.AppHost",
             "Program.cs"));
 
-        program.Should().Contain("AddProject(\"keycloak-proxy\", \"../UmbracoPrism.KeycloakProxy/UmbracoPrism.KeycloakProxy.csproj\", launchProfileName: \"https\")");
+        program.Should().Contain("AddDotnetProject(\"keycloak-proxy\", \"../UmbracoPrism.KeycloakProxy/UmbracoPrism.KeycloakProxy.csproj\", options => options.LaunchProfileName = \"https\")");
         program.Should().Contain(".WithEnvironment(\"ReverseProxy__Clusters__keycloak-cluster__Destinations__keycloak__Address\", keycloak.GetEndpoint(\"http\"))");
-        program.Should().Contain("AddProject(\"businessapp\", \"../UmbracoPrism.MockBusinessApp/UmbracoPrism.MockBusinessApp.csproj\", launchProfileName: \"https\")");
+        program.Should().Contain("AddDotnetProject(\"businessapp\", \"../UmbracoPrism.MockBusinessApp/UmbracoPrism.MockBusinessApp.csproj\", options => options.LaunchProfileName = \"https\")");
     }
 
     [Fact]
