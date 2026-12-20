@@ -100,7 +100,7 @@ if (needsKeycloakSveWorkaround)
 // Uses the .NET dev certificate (already trusted via `dotnet dev-certs https --trust`)
 // and forwards requests to Keycloak's HTTP endpoint with X-Forwarded headers so
 // Keycloak knows the external origin is HTTPS. Enables Safari/WebKit-safe auth flows.
-var keycloakProxy = builder.AddProject("keycloak-proxy", "../UmbracoPrism.KeycloakProxy/UmbracoPrism.KeycloakProxy.csproj", launchProfileName: "https")
+var keycloakProxy = builder.AddDotnetProject("keycloak-proxy", "../UmbracoPrism.KeycloakProxy/UmbracoPrism.KeycloakProxy.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("ReverseProxy__Clusters__keycloak-cluster__Destinations__keycloak__Address", keycloak.GetEndpoint("http"))
     // Override the hardcoded X-Forwarded-Host in appsettings.json with the correct public hostname.
     // Keycloak 26 with --proxy-headers xforwarded uses X-Forwarded-Host for form action URLs;
@@ -119,7 +119,7 @@ var keycloakProxy = builder.AddProject("keycloak-proxy", "../UmbracoPrism.Keyclo
 // narrowed to a genuine downstream support system (see docs/guides/support-systems.md in the
 // core Wayfinder repo) — service design authoring/hosting now lives entirely in
 // Wayfinder.Umbraco, in-process in TestSite.
-var businessApp = builder.AddProject("businessapp", "../UmbracoPrism.MockBusinessApp/UmbracoPrism.MockBusinessApp.csproj", launchProfileName: "https")
+var businessApp = builder.AddDotnetProject("businessapp", "../UmbracoPrism.MockBusinessApp/UmbracoPrism.MockBusinessApp.csproj", options => options.LaunchProfileName = "https")
     .WithEnvironment("PrismBusinessApp__Tenants__2__OidcAuthority", $"{keycloakProxyUrl}/realms/prism-dev")
     .WithUrls(ctx =>
     {
@@ -141,7 +141,7 @@ var businessApp = builder.AddProject("businessapp", "../UmbracoPrism.MockBusines
 
 var prismClient = builder.AddNpmApp("prism-client", "../UmbracoPrism.Client", "build");
 
-var testsite = builder.AddProject("testsite", "../UmbracoPrism.TestSite/UmbracoPrism.TestSite.csproj", launchProfileName: "Umbraco.Web.UI")
+var testsite = builder.AddDotnetProject("testsite", "../UmbracoPrism.TestSite/UmbracoPrism.TestSite.csproj", options => options.LaunchProfileName = "Umbraco.Web.UI")
     .WithEnvironment("KEYCLOAK_URL", keycloakProxyUrl)
     .WithEnvironment("PrismBusinessApp__ApiBaseUrl", businessAppUrl)
     .WithEnvironment(TestSiteRuntimeRootEnvironmentVariable, testSiteRuntimeRoot)
