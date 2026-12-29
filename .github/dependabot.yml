@@ -75,6 +75,11 @@ updates:
       # and v4 cannot run code compiled against v3, so v4 would break the host. It moves when Umbraco moves.
       - dependency-name: "MessagePack*"
         update-types: ["version-update:semver-major"]
+      # Umbraco sends its emails through MailKit 4. With v5 installed the site builds, but every email fails.
+      - dependency-name: "MailKit"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "MimeKit"
+        update-types: ["version-update:semver-major"]
       # TestSite's direct Wayfinder references must equal what its Wayfinder.Umbraco was built against:
       # Wayfinder is 0.x, so a newer minor breaks Wayfinder.Umbraco at runtime (content never publishes).
       # They move by hand, together with a Wayfinder.Umbraco release built on them.

@@ -2,7 +2,7 @@
 
 All notable changes to Umbraco Prism are documented here. This project follows [semantic versioning](https://semver.org/).
 
-## [v8.0.0] - 2026-11-25
+## [v8.0.0] - 2026-12-29
 
 This release hardens authentication and multi-tenant sign-in. Read the breaking changes before upgrading, and read [Security responsibility and assurance](docs/security/responsibility.md): Prism is provided "as is" and securing your deployment is your responsibility.
 
@@ -18,6 +18,8 @@ This release hardens authentication and multi-tenant sign-in. Read the breaking 
 - Biometric credentials last 14 days by default, not 30. Set `Prism:Biometric:TokenLifetimeDays` to keep a longer life.
 - Biometric credentials issued before per-tenant key derivation no longer work: tokens signed with the configured key, and `v2.` or unversioned encrypted refresh tokens, are refused. Members set up biometric sign-in again. `Prism:Biometric:AcceptLegacyTokens` is removed.
 - Outside Development, a site with `Prism:VaultUri` set reads its biometric keys from that Key Vault only. Keys in environment variables or `appsettings` are no longer used as a fallback, and Prism refuses to start if the vault lacks usable keys or denies access. Before upgrading, add `Prism--Biometric--SigningKey` and `Prism--Biometric--EncryptionKey` to the vault. If the site does not use biometric sign-in, set `Prism:Biometric:RequireConfiguredKeys` to `false` instead.
+- Umbraco 17.9.0 or later is required (was 17.8.0), and `UmbracoPrism.uSync` needs uSync 17.6.5 or later (was 17.5.2).
+- Generated mobile apps use Capacitor 8 (was 7). Building one needs Node 22 or later. Generate the bundle again rather than editing an existing Capacitor 7 project.
 - The `PrismTenants.OidcClientSecret` column is dropped on upgrade. A tenant that kept its secret only there needs it set again through `OidcClientSecretProvider` and `OidcClientSecretReference`.
 - `Prism:Firebase:CredentialJson` must be the service-account JSON itself, not a file path. A path disables push notifications and logs an error.
 - Notifications, registered devices and journey statuses belong to the member's stable subject (`IPrismUserContext.Subject`), not their email. Devices registered under an email register again on the app's next start, and a host that sends notifications for its own users must pass the subject as the user id.
@@ -41,6 +43,7 @@ This release hardens authentication and multi-tenant sign-in. Read the breaking 
 - `KEYCLOAK_BACKCHANNEL_URL` is honoured only in Development, and the package refuses to start elsewhere if it is set.
 - Failed Key Vault lookups are retried after 15 seconds instead of being cached for an hour.
 - A second member can set up biometric sign-in on a phone another member already uses. Registration used to fail with a 500. Each member has their own credential, the app signs in whoever set it up last, and revoking the device from the Devices tab revokes every member's credential on it.
+- Raises the minimum versions of the .NET cryptography and identity packages Prism brings in to 10.0.16, for the December 2026 .NET security advisories.
 - Mobile sign-in codes can be redeemed only once, even under concurrent requests.
 - Unknown key ids and provider outages no longer cause an outbound key fetch on every request.
 - Bearer validation accepts asymmetric algorithms only, and failures are logged without echoing configuration.
