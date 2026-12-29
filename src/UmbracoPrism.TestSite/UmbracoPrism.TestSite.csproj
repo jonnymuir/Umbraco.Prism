@@ -27,6 +27,9 @@
     <PackageReference Include="Wayfinder.Engine.Http" Version="0.6.0" />
     <PackageReference Include="Wayfinder.Engine.Mcp" Version="0.32.0" />
     <PackageReference Include="Wayfinder.Umbraco" Version="6.5.0" />
+    <!-- Floor for a transitive dependency (via Wayfinder): versions below 18.1.2 carry
+         GHSA-r5w3-c3gf-w53h. Drop once Wayfinder no longer resolves an affected version. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <!-- Umbraco Automate (MIT) — the juggling-licence demo's "processing-application" stage
          calls out to a real Automate automation via Wayfinder's config-only webhook support
          system (see appsettings.json's Wayfinder:SupportSystems and
