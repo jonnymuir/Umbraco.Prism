@@ -159,6 +159,10 @@ for it, and with several instances each keeps its own count. A host that sets it
 **Biometric exchange.** A token that fails too often is locked for the failure window, then starts
 afresh. Idle entries are discarded and tracking is capped, so unique garbage cannot grow memory.
 
+**Biometric keys.** Outside Development, a site with `Prism:VaultUri` set takes its biometric keys from
+that vault only, and refuses to start if they are missing or unusable. Set
+`Prism:Biometric:RequireConfiguredKeys` to `false` only for a site without biometric sign-in.
+
 **Data Protection.** The member cookie, the mobile handover ticket and antiforgery tokens are only
 as strong as the Data Protection key ring. Outside Development Prism logs a warning at startup when
 the host has not chosen where keys are stored (`PersistKeysTo...`) and how they are protected

@@ -67,8 +67,11 @@ third:
   Vault Secrets User** role, with its Client ID/Secret/Tenant ID supplied as the standard
   `AZURE_CLIENT_ID`/`AZURE_CLIENT_SECRET`/`AZURE_TENANT_ID` environment variables.
 
-For fail-fast behaviour (validate Key Vault at startup rather than on first use), add one line to
-`Program.cs` before the Umbraco builder:
+Outside Development, once `Prism:VaultUri` is set, Prism refuses to start if the vault lacks the
+biometric keys. See [What Prism checks at startup](biometric-setup.md#what-prism-checks-at-startup),
+including how to turn that off for a site without biometric sign-in.
+
+To make an unreachable vault stop startup too, add one line to `Program.cs` before the Umbraco builder:
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -244,7 +247,7 @@ After setup, you should see:
 
 Once Prism is running:
 
-- **Configure Key Vault (production only):** Add `Prism:VaultUri` to `appsettings.Production.json`. Secrets load automatically. Optionally call `builder.AddPrismKeyVault()` in `Program.cs` for fail-fast validation at startup.
+- **Configure Key Vault (production only):** Add `Prism:VaultUri` to `appsettings.Production.json`. Secrets load automatically, and the vault must hold the [biometric keys](biometric-setup.md#what-prism-checks-at-startup).
 - **Configure sign-in** for each tenant with your identity provider's details; see [Creating a tenant](walkthroughs/creating-a-tenant.md).
 - **Restrict pages to signed-in members or named tenants** from Settings → Advanced → Page access.
 - **Add service journeys** (citizen forms, caseworker queues) by installing [Wayfinder.Umbraco](https://github.com/jonnymuir/Wayfinder.Umbraco); Prism has no service-design features of its own.
