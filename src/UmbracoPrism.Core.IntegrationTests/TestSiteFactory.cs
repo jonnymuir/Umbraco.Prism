@@ -54,8 +54,12 @@ public sealed class TestSiteFactory : WebApplicationFactory<Program>, IAsyncLife
     /// </summary>
     public IReadOnlyList<Exception> DrainRawExceptions() => _rawExceptionCapture.Drain();
 
+    /// <summary>Where the host writes the emails it sends, one .eml file each.</summary>
+    public string MailPickupDirectory => Path.Combine(_tempRoot, "mail");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        Directory.CreateDirectory(MailPickupDirectory);
         Directory.CreateDirectory(Path.Combine(_tempRoot, "umbraco", "Data"));
         Directory.CreateDirectory(Path.Combine(_tempRoot, "umbraco", "models"));
 
@@ -92,6 +96,10 @@ public sealed class TestSiteFactory : WebApplicationFactory<Program>, IAsyncLife
                 // values, not real secrets — this host issues no real biometric tokens under test.
                 ["Prism:Biometric:SigningKey"] = "prism-authcontract-test-signing-key-not-a-real-secret",
                 ["Prism:Biometric:EncryptionKey"] = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+
+                ["Umbraco:CMS:Global:Smtp:From"] = "from@example.test",
+                ["Umbraco:CMS:Global:Smtp:DeliveryMethod"] = "SpecifiedPickupDirectory",
+                ["Umbraco:CMS:Global:Smtp:PickupDirectoryLocation"] = MailPickupDirectory,
 
                 ["Umbraco:CMS:Unattended:InstallUnattended"] = "true",
                 ["Umbraco:CMS:Unattended:UpgradeUnattended"] = "true",
