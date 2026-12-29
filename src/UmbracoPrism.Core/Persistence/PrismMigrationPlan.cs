@@ -37,6 +37,7 @@ public class PrismMigrationPlan : PackageMigrationPlan
         .To<CreatePrismJourneyStatusesTable>("add-journey-statuses")
         .To<AddDarkBrandingOverridesColumn>("add-dark-branding-overrides")
         .To<CreatePrismSessionsTable>("add-sessions")
-        .To<DropLegacyInlineSecretColumn>("drop-legacy-inline-secret");
+        .To<DropLegacyInlineSecretColumn>("drop-legacy-inline-secret")
+        .To<AllowSharedDeviceCredentials>("allow-shared-device-credentials");
     }
 }

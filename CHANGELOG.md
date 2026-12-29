@@ -40,6 +40,7 @@ This release hardens authentication and multi-tenant sign-in. Read the breaking 
 - Page access now denies a protected page when its policy lookup fails, instead of serving it publicly.
 - `KEYCLOAK_BACKCHANNEL_URL` is honoured only in Development, and the package refuses to start elsewhere if it is set.
 - Failed Key Vault lookups are retried after 15 seconds instead of being cached for an hour.
+- A second member can set up biometric sign-in on a phone another member already uses. Registration used to fail with a 500. Each member has their own credential, the app signs in whoever set it up last, and revoking the device from the Devices tab revokes every member's credential on it.
 - Mobile sign-in codes can be redeemed only once, even under concurrent requests.
 - Unknown key ids and provider outages no longer cause an outbound key fetch on every request.
 - Bearer validation accepts asymmetric algorithms only, and failures are logged without echoing configuration.

@@ -47,6 +47,7 @@ internal static class MemberSessionCookie
         var dsn = services.GetRequiredService<IConfiguration>()["ConnectionStrings:umbracoDbDSN"]!;
         var builder = new SqliteConnectionStringBuilder(dsn) { Cache = SqliteCacheMode.Private, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
 
+        // The last name is the index the plan's final migration creates.
         var deadline = DateTime.UtcNow.AddMinutes(2);
         while (true)
         {
@@ -55,8 +56,8 @@ internal static class MemberSessionCookie
                 using var connection = new SqliteConnection(builder.ConnectionString);
                 connection.Open();
                 using var command = connection.CreateCommand();
-                command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND lower(name) IN ('prismtenants', 'prismdevicecredentials', 'prismsessions')";
-                if (Convert.ToInt32(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 3)
+                command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE lower(name) IN ('prismtenants', 'prismdevicecredentials', 'prismsessions', 'ix_prismdevicecredentials_tenantid_deviceid_userid')";
+                if (Convert.ToInt32(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 4)
                 {
                     return;
                 }
