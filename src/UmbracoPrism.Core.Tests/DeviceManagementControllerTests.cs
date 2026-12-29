@@ -31,14 +31,11 @@ public class DeviceManagementControllerTests
 
     private static (DeviceManagementController Controller, Mock<IUmbracoDatabase> Db) Build(
         bool tenantExists = true,
-        PrismDeviceCredentialSchema? single = null,
         List<PrismDeviceCredentialSchema>? list = null)
     {
         var db = new Mock<IUmbracoDatabase>();
         db.Setup(d => d.SingleOrDefaultById<PrismTenantSchema>(42))
             .Returns(tenantExists ? new PrismTenantSchema { Id = 42 } : null!);
-        db.Setup(d => d.FirstOrDefault<PrismDeviceCredentialSchema>(It.IsAny<string>(), It.IsAny<object[]>()))
-            .Returns(single!);
         db.Setup(d => d.Fetch<PrismDeviceCredentialSchema>(It.IsAny<string>(), It.IsAny<object[]>()))
             .Returns(list ?? []);
 
@@ -55,7 +52,7 @@ public class DeviceManagementControllerTests
     [Fact]
     public void Revoke_sets_RevokedAt_and_returns_204()
     {
-        var (controller, db) = Build(single: Credential());
+        var (controller, db) = Build(list: [Credential()]);
 
         controller.RevokeDevice(42, "device-1").Should().BeOfType<NoContentResult>();
 
@@ -63,9 +60,27 @@ public class DeviceManagementControllerTests
     }
 
     [Fact]
+    public void Revoke_of_a_shared_device_revokes_every_active_credential_on_it()
+    {
+        var first = Credential();
+        var second = Credential();
+        second.UserId = "second-user-oid";
+        var earlier = DateTime.UtcNow.AddDays(-1);
+        var alreadyRevoked = Credential(revokedAt: earlier);
+        var (controller, db) = Build(list: [first, alreadyRevoked, second]);
+
+        controller.RevokeDevice(42, "device-1").Should().BeOfType<NoContentResult>();
+
+        first.RevokedAt.Should().NotBeNull();
+        second.RevokedAt.Should().NotBeNull();
+        alreadyRevoked.RevokedAt.Should().Be(earlier);
+        db.Verify(d => d.Update(It.IsAny<object>()), Times.Exactly(2));
+    }
+
+    [Fact]
     public void Revoke_of_an_already_revoked_credential_succeeds_without_updating()
     {
-        var (controller, db) = Build(single: Credential(revokedAt: DateTime.UtcNow.AddHours(-1)));
+        var (controller, db) = Build(list: [Credential(revokedAt: DateTime.UtcNow.AddHours(-1))]);
 
         controller.RevokeDevice(42, "device-1").Should().BeOfType<NoContentResult>();
 
@@ -75,11 +90,11 @@ public class DeviceManagementControllerTests
     [Fact]
     public void Revoke_of_an_unknown_or_other_tenants_device_is_404()
     {
-        var (controller, db) = Build(single: null);
+        var (controller, db) = Build();
 
         controller.RevokeDevice(42, "device-in-another-tenant").Should().BeOfType<NotFoundResult>();
 
-        db.Verify(d => d.FirstOrDefault<PrismDeviceCredentialSchema>(
+        db.Verify(d => d.Fetch<PrismDeviceCredentialSchema>(
             It.Is<string>(sql => sql.Contains("TenantId")),
             It.Is<object[]>(a => a.Length == 2 && a[0].ToString() == "device-in-another-tenant" && a[1].ToString() == "42")),
             Times.Once);

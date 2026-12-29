@@ -279,6 +279,10 @@ platform, member, and registration, last use and expiry dates. **Revoke**, then 
 marks the credential revoked. The device's next biometric sign-in is refused and the member signs in
 again with their identity provider. A revoked row stays in the list so the record is kept.
 
+Members who share a phone each have their own row for it. Revoking the device revokes all of them.
+The app keeps one credential per tenant, so biometric sign-in on a shared phone signs in the member
+who set it up last.
+
 The same actions are available from the Management API, for tenant `{id}`:
 
 - `GET /umbraco/management/api/v1/prism/tenants/{id}/devices`

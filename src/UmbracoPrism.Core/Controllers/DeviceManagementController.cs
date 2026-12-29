@@ -50,22 +50,28 @@ public partial class DeviceManagementController(
     }
 
     /// <summary>
-    /// Revokes one device credential of the tenant. A device that belongs to another tenant, or
-    /// does not exist, is a 404. Revoking an already revoked credential succeeds and changes nothing.
+    /// Revokes every member's credential on one device of the tenant, so revoking a lost shared
+    /// phone leaves none working. A device that belongs to another tenant, or does not exist, is a
+    /// 404. Revoking an already revoked device succeeds and changes nothing.
     /// </summary>
     [HttpDelete("tenants/{id:int}/devices/{deviceId}")]
     public IActionResult RevokeDevice(int id, string deviceId)
     {
         using var db = databaseFactory.CreateDatabase();
 
-        var credential = db.FirstOrDefault<PrismDeviceCredentialSchema>(
+        var credentials = db.Fetch<PrismDeviceCredentialSchema>(
             "WHERE DeviceId = @0 AND TenantId = @1", deviceId, id.ToString(CultureInfo.InvariantCulture));
-        if (credential is null) return NotFound();
+        if (credentials.Count == 0) return NotFound();
 
-        if (credential.RevokedAt is null)
+        var active = credentials.Where(c => c.RevokedAt is null).ToList();
+        foreach (var credential in active)
         {
             credential.RevokedAt = DateTime.UtcNow;
             db.Update(credential);
+        }
+
+        if (active.Count > 0)
+        {
             var scrubbedDevice = LogScrub.Line(deviceId);
             var administrator = LogScrub.Line(User.Identity?.Name);
             LogRevoked(scrubbedDevice, id, administrator);

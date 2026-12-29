@@ -49,8 +49,8 @@ public class BiometricController(
     /// <summary>
     /// Registers a biometric credential for the authenticated user's device.
     /// Issues a signed BiometricToken JWT, encrypts the active Entra refresh token,
-    /// and persists the credential record. Upserts if a record already exists for
-    /// this tenant + device combination.
+    /// and persists the credential record. Upserts if this member already has a record for
+    /// this tenant + device combination; another member's record on the same device is untouched.
     /// </summary>
     /// <remarks>
     /// Explicit <c>PrismStrictIsolation</c> on top of the class-level cookie requirement:

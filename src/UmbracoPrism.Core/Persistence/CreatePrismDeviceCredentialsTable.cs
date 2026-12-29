@@ -13,7 +13,7 @@ public class CreatePrismDeviceCredentialsTable(IMigrationContext context) : Asyn
         {
             Create.Table<PrismDeviceCredentialSchema>().Do();
 
-            // Unique composite index: one DeviceId per tenant
+            // Unique composite index: one DeviceId per tenant. AllowSharedDeviceCredentials replaces it.
             Database.Execute(@"
                 CREATE UNIQUE INDEX IX_prismDeviceCredentials_TenantId_DeviceId
                 ON prismDeviceCredentials (TenantId, DeviceId);");
