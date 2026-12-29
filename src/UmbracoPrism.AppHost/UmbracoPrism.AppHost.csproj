@@ -18,6 +18,9 @@
     <PackageReference Include="KubernetesClient" Version="21.0.41" PrivateAssets="all" />
     <PackageReference Include="OpenTelemetry.Api" Version="1.21.0" />
     <PackageReference Include="MessagePack" Version="3.1.12" PrivateAssets="all" />
+    <!-- Floor for a transitive dependency (via Aspire): versions below 18.1.2 carry
+         GHSA-r5w3-c3gf-w53h. Drop once Aspire no longer resolves an affected version. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>
