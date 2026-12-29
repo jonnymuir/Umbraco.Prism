@@ -14,8 +14,8 @@ namespace UmbracoPrism.Core.Configuration;
 /// Configures <see cref="PrismBiometricOptions"/> by fetching signing and encryption keys 
 /// from Azure Key Vault at options-resolution time (lazy, not during IConfigurationBuilder).
 /// If Prism:VaultUri is not configured, this becomes a no-op (local development scenario).
-/// If the secrets are not found in the vault (404), falls back to values already bound from
-/// configuration (e.g. local user secrets or environment variables).
+/// If the secrets are not found in the vault (404), Development falls back to values already bound from
+/// configuration (e.g. local user secrets or environment variables); anywhere else that is an error.
 /// </summary>
 public class PrismKeyVaultConfigureOptions : IConfigureOptions<PrismBiometricOptions>
 {
@@ -51,11 +51,12 @@ public class PrismKeyVaultConfigureOptions : IConfigureOptions<PrismBiometricOpt
                 MaxRetries = 3,
                 Delay = TimeSpan.FromSeconds(0.8),
                 MaxDelay = TimeSpan.FromSeconds(8),
-                Mode = RetryMode.Exponential
+                Mode = RetryMode.Exponential,
+                NetworkTimeout = TimeSpan.FromSeconds(10)
             }
         };
 
-        var client = new SecretClient(uri, new DefaultAzureCredential(), clientOptions);
+        var client = CreateClient(uri, clientOptions);
 
         try
         {
@@ -85,15 +86,19 @@ public class PrismKeyVaultConfigureOptions : IConfigureOptions<PrismBiometricOpt
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(
+            throw new PrismKeyVaultUnavailableException(
                 "Prism: Key Vault temporarily unavailable after retries. Check network connectivity and vault availability.",
                 ex);
         }
     }
 
+    /// <summary>Creates the vault client. Overridden in tests.</summary>
+    internal virtual SecretClient CreateClient(Uri vaultUri, SecretClientOptions clientOptions) =>
+        new(vaultUri, new DefaultAzureCredential(), clientOptions);
+
     /// <summary>
     /// A configured vault that lacks the keys is a mistake. Outside Development, quietly using whatever
-    /// the configuration holds could mean a weak or shared key, so the host does not start.
+    /// the configuration holds could mean a weak or shared key, so <c>PrismBiometricKeysGuard</c> stops the host.
     /// </summary>
     private void FallBackToConfiguration(Uri vaultUri, RequestFailedException cause)
     {

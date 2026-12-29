@@ -7,11 +7,12 @@ namespace UmbracoPrism.Core.Extensions;
 /// <summary>Registers the startup checks and request limits that guard Prism's security settings. <see cref="PrismComposer"/> calls these.</summary>
 public static class PrismGuardExtensions
 {
-    /// <summary>Refuses to start on an unsafe backchannel setting, and warns about the key ring.</summary>
+    /// <summary>Refuses to start on an unsafe backchannel setting, an unprotected key ring, or a Key Vault without usable biometric keys.</summary>
     public static IServiceCollection AddPrismStartupGuards(this IServiceCollection services)
     {
         services.AddHostedService<PrismBackchannelGuard>();
         services.AddHostedService<PrismDataProtectionGuard>();
+        services.AddHostedService<PrismBiometricKeysGuard>();
         return services;
     }
 

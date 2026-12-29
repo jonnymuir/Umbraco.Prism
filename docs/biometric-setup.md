@@ -156,13 +156,13 @@ Start your Umbraco site:
 dotnet run --project src/UmbracoPrism.TestSite
 ```
 
-If the keys are missing or invalid, you'll see one of these startup exceptions:
+Prism reads the keys the first time biometric sign-in is used, so sign in from the mobile app and
+enable biometric sign-in. If the keys are missing or invalid, that request fails with a 500 and the
+site's log shows one of these errors:
 
 - `Prism: BiometricToken signing key must be at least 32 characters.`
 - `Prism: RefreshToken encryption key must be configured.`
-- `Prism: RefreshToken encryption key must be exactly 32 bytes.`
-
-If neither exception appears, your keys are valid and loaded correctly. Your site can now issue and validate biometric tokens.
+- `Prism: RefreshToken encryption key must be exactly 32 bytes`
 
 ## Production Setup (Azure Key Vault)
 
@@ -180,7 +180,10 @@ Add the vault URI to your `appsettings.json` or `appsettings.Production.json`:
 
 Replace `prismvault` with your actual vault name.
 
-That's it. Prism automatically loads your secrets from Key Vault on the first biometric login. No code changes needed in `Program.cs`.
+Prism loads the keys from the vault itself. No code changes are needed in `Program.cs`.
+
+Outside Development, a site with `Prism:VaultUri` set uses the keys in the vault and nothing else.
+Keys in environment variables or `appsettings` are ignored.
 
 **Authentication note:** this "just works" via local dev's own Azure CLI/Visual Studio sign-in, or
 an Azure-hosted app's Managed Identity — see [Umbraco Setup § Key Vault for
@@ -188,28 +191,25 @@ Production](umbraco-setup.md#optional-key-vault-for-production) if you're hostin
 (a plain VPS, on-prem, another cloud), which needs an explicit service-principal credential
 instead.
 
-### Optional: Fail-Fast Behavior
+### What Prism checks at startup
 
-By default, Key Vault errors surface on the **first biometric login** (fail-late). If you prefer to catch Key Vault issues at **startup** (fail-fast), add this line to your `Program.cs` before calling `builder.AddUmbraco()`:
+Outside Development, when `Prism:VaultUri` is set, Prism reads both keys as the site starts:
 
-```csharp
-builder.AddPrismKeyVault();
-```
+| Key Vault | What happens |
+|---|---|
+| Both keys present and valid | The site starts |
+| A key is missing or invalid, or access is denied | The site refuses to start, and the error says why |
+| The vault cannot be reached | The site starts and logs an error. Biometric sign-in fails until the vault answers |
 
-This optional call:
-- Validates Key Vault is reachable and secrets exist at startup
-- Fails the entire app startup if Key Vault is misconfigured
-- Is useful in strictly controlled production environments where immediate feedback is preferred
+If the site uses a vault but not biometric sign-in, set `Prism:Biometric:RequireConfiguredKeys` to
+`false`. Prism then logs a warning and starts.
 
-**When to use fail-fast:**
-- Production deployments where Key Vault availability is guaranteed
-- Environments with strict deployment validation policies
-- Teams that prefer deployment failure over runtime surprises
+Without `Prism:VaultUri` nothing is checked at startup, and a missing key fails the first biometric
+request.
 
-**When to use fail-late (default):**
-- Development or staging where Key Vault setup may be incomplete
-- Multi-tenant deployments where not all tenants need Key Vault yet
-- Graceful degradation scenarios (local fallback via User Secrets)
+`builder.AddPrismKeyVault()` is separate and optional. It adds the whole vault as a configuration
+source, which also fails startup if the vault cannot be reached. It does not check for the biometric
+keys.
 
 ### Step 2: Generate Production Keys
 
@@ -254,23 +254,12 @@ Alternatively, use **Access Policies**:
 
 ### Step 5: Test Production Deployment
 
-#### Fail-Late Behavior (Default)
+Start the site and confirm it comes up. Then sign in from the mobile app and enable biometric sign-in,
+which exercises both keys.
 
-When your app starts in production without calling `AddPrismKeyVault()`:
-
-- Your app starts normally **even if Key Vault is unreachable or secrets are missing.**
-- Key Vault connection errors are cached and surfaced on the **first biometric login attempt**, not at startup.
-- We recommend a **smoke test after deployment** to catch Key Vault misconfiguration early: log in via biometric (or request biometric login) within minutes of deployment.
-
-Monitor your App Service logs for biometric-related errors during the smoke test window.
-
-#### Fail-Fast Behavior (If Using AddPrismKeyVault())
-
-If you added `builder.AddPrismKeyVault()` to your `Program.cs`:
-
-- If the vault is unreachable, the app fails to start.
-- If a secret is missing, the app throws `InvalidOperationException` with a clear message.
-- If both secrets are present and valid, the biometric token service initializes at startup.
+If either fails, read the site's log. Outside Development, Umbraco writes it to
+`umbraco/Logs/UmbracoTraceLog.*.json` unless your host configures Serilog differently, so a console or
+system journal may not show the error.
 
 #### Common Configuration Errors and Error Messages
 
@@ -278,10 +267,9 @@ Key Vault errors surface with actionable messages:
 
 - **401 Unauthorized:** Your app's managed identity or service principal is not authenticated with Azure. Check that the identity can access Azure Key Vault.
 - **403 Forbidden:** Your app's managed identity has access to the vault but lacks **Get** or **List** permissions on Secrets. Check Access Policies or IAM roles.
-- **404 Not Found:** One of the expected secrets (`Prism--Biometric--SigningKey` or `Prism--Biometric--EncryptionKey`) is missing from the vault. Outside Development the app refuses to start rather than fall back to keys from configuration. In Development it logs a warning and uses the configuration values.
+- **404 Not Found:** One of the expected secrets (`Prism--Biometric--SigningKey` or `Prism--Biometric--EncryptionKey`) is missing from the vault. Outside Development the app refuses to start rather than fall back to keys from configuration (see [What Prism checks at startup](#what-prism-checks-at-startup)). In Development it logs a warning and uses the configuration values.
 - **Transient errors (timeouts, connection drops):** Prism retries automatically. If errors persist, check network connectivity and vault availability.
 
-Monitor your App Service startup logs to debug Key Vault issues during early testing.
 
 ## Revoking a device
 
