@@ -41,6 +41,10 @@
       "ws": "^7.5.11"
     },
     "js-yaml": "^4.3.2",
+    "cross-spawn": "^7.1.1",
+    "@hey-api/shared": {
+      "semver": "^7.8.6"
+    },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.5"
     }
