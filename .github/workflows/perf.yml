@@ -60,8 +60,9 @@ jobs:
           dotnet dev-certs https
           dotnet dev-certs https --trust
           dotnet run --project src/UmbracoPrism.AppHost > app.log 2>&1 &
-          for _ in $(seq 1 160); do
-            curl -sfk -o /dev/null https://localhost:44345/api/prism/downstream-demo/seed-contract-ready && exit 0
+          while [ "$SECONDS" -lt 600 ]; do
+            # A request sent while the site is still starting can hang, so give up on it and ask again.
+            curl -sfk -m 10 -o /dev/null https://localhost:44345/api/prism/downstream-demo/seed-contract-ready && exit 0
             sleep 3
           done
           tail -n 100 app.log
@@ -78,3 +79,10 @@ jobs:
         with:
           name: k6-summary
           path: k6-summary.json
+
+      - name: Upload the site's log
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-log
+          path: app.log
